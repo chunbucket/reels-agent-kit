@@ -5,7 +5,7 @@ This file is the agent's creative compass. Change any line below to steer how yo
 ## 1. Creator & Niche
 - **Creator handle:** @yourhandle
 - **Niche / audience:** (e.g., lifestyle travel, music/DJ, woodworking/maker, culinary, fashion)
-- **Batch cap:** 30 reels max per run (start with 2-3 test cuts in different styles first)
+- **Batch size:** User specifies per project (default 20; start with 2-3 test cuts in different styles first)
 
 ## 2. Caption Voice
 - **Default house style:** One short hook line on shot 1 (<= 5 words, held <= 2s), then no text. Let the video speak.

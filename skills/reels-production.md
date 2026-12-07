@@ -2,8 +2,8 @@
 
 Always read `style/TASTE.md` and `style/rules.json` before authoring. Anything the user puts in `style/TASTE.md` overrides defaults here.
 
-## Batch Cap & Deliverables
-- Default cap: **30 reels max per run** (for IG trial reels, batches of 20–30 work best).
+## Batch Size & Deliverables
+- Confirm the exact reel count the user wants on intake (default 20 if unspecified; no hard cap).
 - Each reel gets **one caption** (no a/b/c caption variants).
 - Output goes into one flat folder: `projects/<slug>/out/NN - slug.mp4`.
 - Generate `CAPTIONS.txt` alongside the batch with one post description per reel, hashtags, and which song to pick in-app.

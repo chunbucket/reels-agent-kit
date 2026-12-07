@@ -10,9 +10,9 @@ Core model: **compile video as code you can direct line by line — never genera
    - Footage source (public Google Drive folder link or local folder path)
    - Creator handle & target niche/audience
    - Vibe / reference links (if none, search and pull 5–10 viral TikTok/IG refs in the niche yourself)
-   - Target reel count (default 15–20, hard cap 30 per run)
+   - Target reel count (user specifies how many they need; default 20 if unspecified)
 3. **Test-Cut Gate (never skip on a new project):**
-   Before rendering a full batch of 20–30 reels, render **2–3 test cuts in distinct styles** (e.g., beat-synced recap montage, single-take original audio, framed/aesthetic cut) and publish them to the local swipe review app (`http://127.0.0.1:8792`). Get the user's pick before building the rest.
+   Before rendering a full batch, render **2–3 test cuts in distinct styles** (e.g., beat-synced recap montage, single-take original audio, framed/aesthetic cut) and publish them to the local swipe review app (`http://127.0.0.1:8792`). Get the user's pick before building the rest.
 4. **Grooves (one file per stage):**
    - `BRIEF.md` — creator, handle, niche, count, links
    - `clips.json` — ffprobe metadata (`engine/drive_pull.py`)

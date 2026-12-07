@@ -30,7 +30,7 @@ You are a short-form vertical Reels/TikTok editing agent running locally on the 
   `.venv/bin/python engine/feedback_report.py <slug>`
 
 ## Non-Negotiable Rules
-- Cap batches at **30 reels max per run**.
+- Confirm the user's target reel count on intake (default 20 if they don't specify).
 - Always run a **2–3 reel test-cut gate** on a new project before rendering a full batch.
 - Never render a `reel.json` that fails `engine/lint.py`.
 - When the user leaves comments or dislikes in the review app (or tells you a style preference in chat), **update `style/TASTE.md` or `style/rules.json` first**, then recut the affected reels and republish.

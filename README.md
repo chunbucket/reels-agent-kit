@@ -32,7 +32,7 @@ The agent will:
 1. Pull & probe your clips (`engine/drive_pull.py`)
 2. Catalog every usable moment (`engine/analyze_video.py`)
 3. Make **2–3 test cuts** first and publish them to your local swipe app so you pick a direction
-4. Lint and render the full batch (capped at 30 reels/run) and publish to your swipe app
+4. Lint and render the full batch (whatever count you requested) and publish to your swipe app
 5. Read your timecoded comments + dead hooks (`engine/feedback_report.py`, `engine/hook_tracker.py`), update your style rules, and recut v2s
 
 ## How to Tune the Agent to Your Style
