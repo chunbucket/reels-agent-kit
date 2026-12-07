@@ -4,8 +4,15 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { execFile, spawn } = require('child_process');
 
 const ROOT = __dirname;
+const KIT_ROOT = path.dirname(ROOT);
+const PROJECTS = path.join(KIT_ROOT, 'projects');
+const TASTE_PATH = path.join(KIT_ROOT, 'style', 'TASTE.md');
+const VENV_PY = fs.existsSync(path.join(KIT_ROOT, '.venv', 'bin', 'python'))
+  ? path.join(KIT_ROOT, '.venv', 'bin', 'python')
+  : 'python3';
 const PORT = Number(process.env.PORT || 8792);
 const HOST = process.env.HOST || '127.0.0.1';
 const MEDIA = path.join(ROOT, 'media');
@@ -363,6 +370,81 @@ async function social(p, u, req, res) {
   return false;
 }
 
+function runCmd(cmd, args, opts = {}) {
+  return new Promise(resolve => {
+    execFile(cmd, args, { timeout: opts.timeout || 600000, maxBuffer: 10 * 1024 * 1024, ...opts }, (err, stdout, stderr) => {
+      resolve({ ok: !err, code: err ? err.code : 0, stdout: String(stdout || ''), stderr: String(stderr || '') });
+    });
+  });
+}
+
+async function studioApi(p, req, res) {
+  if (p === '/api/pick-folder' && req.method === 'POST') {
+    if (process.platform !== 'darwin') return J(res, { err: 'Native folder picker is macOS-only; paste a path directly.' }, 400);
+    const r = await runCmd('osascript', ['-e', 'POSIX path of (choose folder with prompt "Select your footage folder")'], { timeout: 120000 });
+    if (!r.ok || !r.stdout.trim()) return J(res, { err: 'Cancelled' });
+    return J(res, { path: r.stdout.trim() });
+  }
+  if (p === '/api/projects' && req.method === 'GET') {
+    fs.mkdirSync(PROJECTS, { recursive: true });
+    const entries = fs.readdirSync(PROJECTS, { withFileTypes: true }).filter(d => d.isDirectory() && !d.name.startsWith('.'));
+    const projects = entries.map(d => {
+      const pd = path.join(PROJECTS, d.name);
+      let clips = 0;
+      try { clips = JSON.parse(fs.readFileSync(path.join(pd, 'clips.json'), 'utf8')).length; } catch {}
+      let reels = 0;
+      try { reels = fs.readdirSync(path.join(pd, 'out')).filter(f => f.endsWith('.mp4') && !f.endsWith('.tmp.mp4')).length; } catch {}
+      return { slug: d.name, clips, reels };
+    });
+    return J(res, { projects });
+  }
+  if (p === '/api/import' && req.method === 'POST') {
+    const b = await body(req);
+    const slug = String((b && b.slug) || '').trim().toLowerCase().replace(/[^a-z0-9-_]/g, '-').replace(/^-+|-+$/g, '');
+    const source = String((b && b.source) || '').trim();
+    if (!slug || !source) return J(res, { ok: false, err: 'slug and source are required' }, 400);
+    const projDir = path.join(PROJECTS, slug);
+    fs.mkdirSync(projDir, { recursive: true });
+    const brief = `# ${slug}\n\n- Handle: ${b.handle || '@creator'}\n- Target count: ${b.count || 20}\n- Source: ${source}\n- Vibe/notes: ${b.vibe || ''}\n`;
+    fs.writeFileSync(path.join(projDir, 'BRIEF.md'), brief);
+    const isDrive = /^https?:\/\//i.test(source);
+    const args = [path.join(KIT_ROOT, 'engine', 'drive_pull.py'), '--project', projDir, isDrive ? '--drive' : '--local', source];
+    const r = await runCmd(VENV_PY, args);
+    return J(res, { ok: r.ok, slug, output: (r.stdout + '\n' + r.stderr).trim(), err: r.ok ? null : r.stderr.trim() });
+  }
+  if (p === '/api/taste' && req.method === 'GET') {
+    const content = fs.existsSync(TASTE_PATH) ? fs.readFileSync(TASTE_PATH, 'utf8') : '';
+    return J(res, { content });
+  }
+  if (p === '/api/taste' && req.method === 'POST') {
+    const b = await body(req);
+    if (!b || typeof b.content !== 'string') return J(res, { ok: false }, 400);
+    fs.writeFileSync(TASTE_PATH, b.content, 'utf8');
+    return J(res, { ok: true });
+  }
+  if (p === '/api/vercel/status' && req.method === 'GET') {
+    const r = await runCmd('npx', ['--yes', 'vercel', 'whoami'], { timeout: 20000 });
+    const lines = r.stdout.trim().split('\n').filter(Boolean);
+    const user = r.ok && lines.length ? lines[lines.length - 1].trim() : null;
+    return J(res, { loggedIn: Boolean(user), user });
+  }
+  if (p === '/api/vercel/login' && req.method === 'POST') {
+    const r = await runCmd('npx', ['--yes', 'vercel', 'login'], { timeout: 120000 });
+    return J(res, { ok: r.ok, output: (r.stdout + '\n' + r.stderr).trim() });
+  }
+  if (p === '/api/vercel/deploy' && req.method === 'POST') {
+    const b = await body(req);
+    const slug = String((b && b.slug) || '').trim().replace(/[^a-z0-9-_]/gi, '');
+    if (!slug) return J(res, { ok: false, err: 'missing slug' }, 400);
+    const projDir = path.join(PROJECTS, slug);
+    const r = await runCmd(VENV_PY, [path.join(KIT_ROOT, 'engine', 'deploy_vercel.py'), '--project', projDir]);
+    const out = (r.stdout + '\n' + r.stderr).trim();
+    const m = out.match(/DEPLOYED_URL=(https:\/\/\S+)/);
+    return J(res, { ok: r.ok, url: m ? m[1] : null, output: out, err: r.ok ? null : out });
+  }
+  return false;
+}
+
 http
   .createServer(async (req, res) => {
     const u = new URL(req.url, 'http://localhost');
@@ -370,6 +452,13 @@ http
     if (p.includes('..')) {
       res.writeHead(400);
       return res.end();
+    }
+    if (p === '/studio' || p === '/studio/') {
+      return sendFile(req, res, path.join(ROOT, 'public', 'studio.html'));
+    }
+    if (p.startsWith('/api/')) {
+      const sr = await studioApi(p, req, res);
+      if (sr !== false) return;
     }
     if (p.startsWith('/api/') && p !== '/api/events' && p !== '/api/manifest' && p !== '/api/stats') {
       const r = await social(p, u, req, res);

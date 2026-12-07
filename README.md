@@ -14,14 +14,14 @@ This installs `ffmpeg`, `yt-dlp`, `node` (via Homebrew if missing), creates `.ve
 
 Optional (recommended): paste a free/paid `GEMINI_API_KEY` into `.env` so the agent can watch and listen to raw clips natively with Gemini's video+audio API instead of static frame strips.
 
-### 2. Open the local Swipe Review App
+### 2. Open the local Reels Studio & Swipe Review App
 Double-click **`Open Review App.command`** in Finder (or run `bash start-review-app.sh`).
-It opens `http://127.0.0.1:8792` in your browser — an Instagram Reels-style swipe feed where you can:
-- Watch cuts with one-tap sound
-- Scrub the timeline
-- Like, save, or dislike (with reason tags)
-- Leave **timecoded comments** (pauses at the exact second)
-- Track watch time and <2s swipe-aways ("dead hooks")
+It opens **`http://127.0.0.1:8792/studio`** in your browser where you can:
+- **Choose a local folder** right from Finder (no Google Drive upload needed) — or paste a public Google Drive link
+- Set your handle, vibe, and exact reel count, then click **Import & Probe Clips**
+- Edit `style/TASTE.md` visually in the browser
+- Click **Login to Vercel** and **Deploy to Vercel** to publish a shareable `*.vercel.app` swipe link under your own Vercel account
+- Switch to the **Swipe Review Feed** (`http://127.0.0.1:8792`) to watch cuts with one-tap sound, scrub, like/dislike, and leave **timecoded comments**
 
 ### 3. Open this folder in your AI coding agent
 Open this folder in **Claude Code**, **Codex**, **Cursor**, or **Hermes** (`CLAUDE.md` and `AGENTS.md` auto-load the full agent brain) and say:

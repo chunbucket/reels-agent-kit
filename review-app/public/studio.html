@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reels Studio</title>
+<style>
+  :root { --bg: #0b0b0c; --card: #141416; --line: #26262a; --txt: #f5f5f7; --mut: #9a9aa2; --acc: #fff; --ok: #22c55e; --warn: #f59e0b; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--txt); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif; line-height: 1.45; padding: 28px 20px 60px; }
+  .wrap { max-width: 880px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+  header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+  h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; }
+  .sub { color: var(--mut); font-size: 13px; margin-top: 2px; }
+  .nav { display: flex; gap: 10px; }
+  a.btn, button.btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 10px; font-size: 13px; font-weight: 600; border: 1px solid var(--line); background: #1c1c20; color: var(--txt); text-decoration: none; cursor: pointer; }
+  a.btn.primary, button.btn.primary { background: var(--acc); color: #000; border-color: var(--acc); }
+  button.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
+  .card h2 { font-size: 15px; font-weight: 600; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+  label { display: block; font-size: 12px; color: var(--mut); margin-bottom: 5px; }
+  input, textarea, select { width: 100%; background: #0e0e10; border: 1px solid var(--line); color: var(--txt); border-radius: 9px; padding: 10px 12px; font: inherit; font-size: 13.5px; outline: none; }
+  input:focus, textarea:focus { border-color: #555; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .drop { border: 1.5px dashed #34343a; border-radius: 12px; padding: 18px; text-align: center; background: #101013; margin-bottom: 12px; }
+  .drop p { color: var(--mut); font-size: 13px; margin-bottom: 10px; }
+  .pill { font-size: 11.5px; padding: 3px 9px; border-radius: 99px; background: #222228; color: var(--mut); font-weight: 500; }
+  .pill.ok { background: rgba(34,197,94,.14); color: var(--ok); }
+  .log { background: #09090b; border: 1px solid var(--line); border-radius: 10px; padding: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #c7c7cf; max-height: 200px; overflow: auto; white-space: pre-wrap; margin-top: 12px; display: none; }
+  .proj-list { display: flex; flex-direction: column; gap: 10px; }
+  .proj { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding: 12px 14px; border-radius: 10px; background: #101013; border: 1px solid var(--line); }
+  .proj .meta { font-size: 12px; color: var(--mut); margin-top: 2px; }
+  textarea.taste { min-height: 220px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Reels Studio</h1>
+      <div class="sub">Local folder intake, style tuning, swipe review, and one-click Vercel deploy</div>
+    </div>
+    <div class="nav">
+      <a class="btn primary" href="/">Open Swipe Feed</a>
+    </div>
+  </header>
+
+  <section class="card">
+    <h2>1. New Project &amp; Footage Intake</h2>
+    <div class="drop">
+      <p>Pick a local footage folder from your Mac (no Google Drive upload needed) — or paste a public Google Drive folder link below.</p>
+      <div class="row" style="justify-content:center; flex-wrap:wrap;">
+        <button class="btn primary" id="pickBtn" type="button">Choose Local Folder…</button>
+        <span class="sub" id="pickedLabel">No folder selected yet</span>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div>
+        <label>Project slug (e.g. summer-trip)</label>
+        <input id="slug" placeholder="summer-trip">
+      </div>
+      <div>
+        <label>Creator handle</label>
+        <input id="handle" placeholder="@yourhandle">
+      </div>
+      <div>
+        <label>Local folder path OR Google Drive URL</label>
+        <input id="source" placeholder="/Users/you/Movies/clips  or  https://drive.google.com/...">
+      </div>
+      <div>
+        <label>How many reels? (any number)</label>
+        <input id="count" type="number" min="1" value="20">
+      </div>
+    </div>
+    <div style="margin-top:12px;">
+      <label>Niche / vibe / notes</label>
+      <input id="vibe" placeholder="e.g. casual travel recap, warm film look, house/indie tracks">
+    </div>
+    <div class="row" style="margin-top:14px; flex-wrap:wrap;">
+      <button class="btn primary" id="importBtn" type="button">Import &amp; Probe Clips</button>
+      <span class="sub" id="importStatus"></span>
+    </div>
+    <pre class="log" id="importLog"></pre>
+  </section>
+
+  <section class="card">
+    <h2>2. Projects &amp; Deploy to Your Vercel <span class="pill" id="vercelBadge">checking vercel…</span></h2>
+    <div class="row" style="margin-bottom:14px; flex-wrap:wrap;">
+      <button class="btn" id="vercelLoginBtn" type="button">Login to Vercel</button>
+      <span class="sub" id="vercelHint">Connect your own Vercel account to publish shareable swipe links.</span>
+    </div>
+    <div class="proj-list" id="projList"><div class="sub">No projects yet. Import a folder above.</div></div>
+    <pre class="log" id="deployLog"></pre>
+  </section>
+
+  <section class="card">
+    <h2>3. Tune Your Style (style/TASTE.md)</h2>
+    <textarea class="taste" id="tasteBox" placeholder="Loading style/TASTE.md..."></textarea>
+    <div class="row" style="margin-top:12px;">
+      <button class="btn primary" id="saveTasteBtn" type="button">Save Taste Guide</button>
+      <span class="sub" id="tasteStatus"></span>
+    </div>
+  </section>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+async function loadProjects() {
+  const res = await fetch('/api/projects').then(r => r.json());
+  const el = $('projList');
+  if (!res.projects || !res.projects.length) {
+    el.innerHTML = '<div class="sub">No projects yet. Import a folder above, then open this folder in Claude Code / Codex / Cursor / Hermes to cut reels.</div>';
+    return;
+  }
+  el.innerHTML = res.projects.map(p => `
+    <div class="proj">
+      <div>
+        <strong>${p.slug}</strong>
+        <div class="meta">${p.clips} clips probed · ${p.reels} rendered reels</div>
+      </div>
+      <div class="row">
+        <a class="btn" href="/?set=${encodeURIComponent(p.slug)}">Swipe Review</a>
+        <button class="btn primary" onclick="deployVercel('${p.slug}')" ${p.reels ? '' : 'disabled'}>Deploy to Vercel</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function checkVercel() {
+  const r = await fetch('/api/vercel/status').then(x => x.json());
+  const b = $('vercelBadge');
+  if (r.loggedIn) {
+    b.textContent = 'vercel: ' + r.user;
+    b.className = 'pill ok';
+    $('vercelLoginBtn').textContent = 'Switch Vercel Account';
+    $('vercelHint').textContent = 'Ready to deploy any rendered project to your Vercel account.';
+  } else {
+    b.textContent = 'vercel: not logged in';
+    b.className = 'pill';
+  }
+}
+
+$('pickBtn').onclick = async () => {
+  $('pickBtn').disabled = true;
+  $('pickedLabel').textContent = 'Waiting for Finder selection…';
+  try {
+    const r = await fetch('/api/pick-folder', { method: 'POST' }).then(x => x.json());
+    if (r.path) {
+      $('source').value = r.path;
+      $('pickedLabel').textContent = r.path;
+      if (!$('slug').value.trim()) {
+        const base = r.path.replace(/\/+$/, '').split('/').pop().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        if (base) $('slug').value = base;
+      }
+    } else {
+      $('pickedLabel').textContent = r.err || 'Cancelled';
+    }
+  } finally {
+    $('pickBtn').disabled = false;
+  }
+};
+
+$('importBtn').onclick = async () => {
+  const slug = $('slug').value.trim();
+  const source = $('source').value.trim();
+  if (!slug || !source) { $('importStatus').textContent = 'Enter a project slug and pick a folder (or Drive URL).'; return; }
+  $('importBtn').disabled = true;
+  $('importStatus').textContent = 'Importing and probing clips…';
+  $('importLog').style.display = 'block';
+  $('importLog').textContent = 'Running drive_pull.py...\n';
+  try {
+    const r = await fetch('/api/import', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        slug,
+        source,
+        handle: $('handle').value.trim() || '@creator',
+        count: Number($('count').value) || 20,
+        vibe: $('vibe').value.trim(),
+      }),
+    }).then(x => x.json());
+    $('importLog').textContent = (r.output || r.err || 'Done');
+    $('importStatus').textContent = r.ok ? 'Done! Open this repo in your AI agent and say: cut reels for projects/' + r.slug : ('Error: ' + r.err);
+    loadProjects();
+  } finally {
+    $('importBtn').disabled = false;
+  }
+};
+
+$('vercelLoginBtn').onclick = async () => {
+  $('vercelLoginBtn').disabled = true;
+  $('deployLog').style.display = 'block';
+  $('deployLog').textContent = 'Opening Vercel login in your browser…\n';
+  try {
+    const r = await fetch('/api/vercel/login', { method: 'POST' }).then(x => x.json());
+    $('deployLog').textContent = r.output || r.err || 'Check your browser to finish Vercel login.';
+    setTimeout(checkVercel, 2000);
+  } finally {
+    $('vercelLoginBtn').disabled = false;
+  }
+};
+
+window.deployVercel = async (slug) => {
+  $('deployLog').style.display = 'block';
+  $('deployLog').textContent = `Building static swipe bundle and deploying ${slug} to Vercel…\n`;
+  const r = await fetch('/api/vercel/deploy', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ slug }),
+  }).then(x => x.json());
+  $('deployLog').textContent = (r.output || r.err || '') + (r.url ? `\n\nLive URL: ${r.url}` : '');
+};
+
+async function loadTaste() {
+  const r = await fetch('/api/taste').then(x => x.json());
+  $('tasteBox').value = r.content || '';
+}
+
+$('saveTasteBtn').onclick = async () => {
+  const r = await fetch('/api/taste', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ content: $('tasteBox').value }),
+  }).then(x => x.json());
+  $('tasteStatus').textContent = r.ok ? 'Saved to style/TASTE.md' : 'Save failed';
+  setTimeout(() => { $('tasteStatus').textContent = ''; }, 2500);
+};
+
+loadProjects();
+checkVercel();
+loadTaste();
+</script>
+</body>
+</html>
