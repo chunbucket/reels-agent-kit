@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <!-- instagram gradient, flipped: warm yellow now in the TOP-right instead of bottom-left -->
+    <radialGradient id="g" cx="0.85" cy="-0.05" r="1.35">
+      <stop offset="0" stop-color="#ffd776"/>
+      <stop offset="0.12" stop-color="#feda75"/>
+      <stop offset="0.32" stop-color="#fa7e1e"/>
+      <stop offset="0.55" stop-color="#d62976"/>
+      <stop offset="0.78" stop-color="#962fbf"/>
+      <stop offset="1" stop-color="#4f5bd5"/>
+    </radialGradient>
+    <linearGradient id="shine" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#fff" stop-opacity=".22"/>
+      <stop offset=".45" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="114" fill="url(#g)"/>
+  <rect width="512" height="512" rx="114" fill="url(#shine)"/>
+  <!-- the camera glyph, upside down -->
+  <g transform="rotate(180 256 256)" fill="none" stroke="#fff" stroke-width="36" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="104" y="104" width="304" height="304" rx="88"/>
+    <circle cx="256" cy="256" r="72"/>
+    <circle cx="344" cy="168" r="20" fill="#fff" stroke="none"/>
+  </g>
+</svg>

@@ -1,0 +1,15 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+projects/
+review-app/media/
+review-app/data/db.json
+review-app/data/db.json.tmp
+review-app/data/events.jsonl
+review-app/data/manifest.json
+review-app/data/hooks.json
+review-app/data/hooks.md
+review-app/data/FEEDBACK.md
+*.tmp.mp4

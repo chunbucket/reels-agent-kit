@@ -1,0 +1,124 @@
+{
+ "_doc": "Editor rulebook. Every review note maps to a rule here. check = mechanical check in engine/lint.py (null = judgment rule the agent applies). level 'error' blocks rendering; 'warn' prints a reminder. Never delete rules; set active: false to retire.",
+ "rules": [
+  {
+   "id": "one-audio",
+   "text": "Exactly one audio source per reel: music only (orig_audio 0, every shot a=0) OR original clip audio only (music null) OR voiceover only. Never mix music with clip/crowd audio or duck between them.",
+   "check": "one_audio",
+   "level": "error",
+   "active": true
+  },
+  {
+   "id": "no-explicit-track",
+   "text": "Never use tracks flagged explicit=y in any music POOL.tsv.",
+   "check": "explicit_track",
+   "level": "error",
+   "active": true
+  },
+  {
+   "id": "hook-short",
+   "text": "Hook caption <= 6 words (prefer 1-5 words). Let the video speak.",
+   "check": "hook_words",
+   "level": "error",
+   "active": true
+  },
+  {
+   "id": "hook-banned-words",
+   "text": "No AI/millennial meme templates or noun-label words in hooks (pov, nobody, era, roman empire, therapy, performative, timestamps like 8:29pm).",
+   "check": "hook_banned",
+   "level": "error",
+   "active": true
+  },
+  {
+   "id": "one-text-line",
+   "text": "At most one hook line on shot 1 (<=2s), plus an optional payoff line. Never caption what is already visible, no per-cut narrating labels, no line held across shots.",
+   "check": "caption_count",
+   "level": "error",
+   "active": true
+  },
+  {
+   "id": "hook-on-shot1",
+   "text": "Hook caption starts at 0s and ends inside shot 1 (first 2 seconds decide retention).",
+   "check": "hook_shot1",
+   "level": "error",
+   "active": true
+  },
+  {
+   "id": "dead-opener",
+   "text": "Never open on a clip@in marked DEAD (>=50% exit <2s) by engine/hook_tracker.py in this project.",
+   "check": "dead_opener",
+   "level": "error",
+   "active": true
+  },
+  {
+   "id": "caption-middle-safe",
+   "text": "Text sits inside Instagram's safe middle band (y 0.30-0.80), never at the top and clear of the right-hand like/share rail.",
+   "check": "caption_y",
+   "level": "error",
+   "active": true
+  },
+  {
+   "id": "no-fade",
+   "text": "Never fade to black (or fade at all) at the end or anywhere. Cut on motion so the reel loops cleanly.",
+   "check": "no_fade",
+   "level": "error",
+   "active": true
+  },
+  {
+   "id": "no-zoom-stills",
+   "text": "No Ken Burns, push-ins, or punch-in zooms on footage or photo stills; keep footage as shot.",
+   "check": "no_zoom",
+   "level": "error",
+   "active": true
+  },
+  {
+   "id": "cut-pace",
+   "text": "On montage reels, something on screen changes every ~1.2-2.2s (single takes exempt).",
+   "check": "cut_pace",
+   "level": "warn",
+   "active": true
+  },
+  {
+   "id": "length-cap",
+   "text": "Keep montage/recap reels tight (<= 14.5s unless the format explicitly calls for longer).",
+   "check": "length_cap",
+   "level": "warn",
+   "active": true
+  },
+  {
+   "id": "opener-person-task",
+   "text": "Shot 1 must be a person doing something or reacting with instant motion — never empty atmosphere, a static product, walking in, or a gear screen.",
+   "check": null,
+   "level": "warn",
+   "active": true
+  },
+  {
+   "id": "plain-first-person",
+   "text": "Hooks are plain, human, first-person lines in the creator's own voice that work cold with zero setup. Never clever wordplay or describing what's on screen.",
+   "check": null,
+   "level": "warn",
+   "active": true
+  },
+  {
+   "id": "tiktok-font",
+   "text": "Burned-in text uses TikTok Sans Medium (~44px at 1080w), white with thin solid black outline (stroke 3), no blurred drop shadow, no emoji (renders as empty boxes).",
+   "check": null,
+   "level": "warn",
+   "active": true
+  },
+  {
+   "id": "keep-horizontal",
+   "text": "Never aggressively crop wide landscape clips into 9:16 if it over-zooms the subject; use land='fit' or 'letterbox' instead.",
+   "check": null,
+   "level": "warn",
+   "active": true
+  },
+  {
+   "id": "photo-overlay-style",
+   "text": "When cutting in still photos or polaroids, overlay them flat (no drop shadow, no zoom) over moving footage rather than black-background stills.",
+   "check": null,
+   "level": "warn",
+   "active": true
+  }
+ ]
+}
